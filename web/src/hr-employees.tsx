@@ -381,7 +381,7 @@ function EmpCard({ x, p }: { x: Employee; p: HrEmployeesProps }) {
         </div>
       </div>
       <span className={'pill ' + (typeMap[t] || 'pill-neu')}>{t}</span>
-      <div className="emp-sal"><div className="v">{M(x.basic_salary)}</div><div className="l">{'+ ' + M(x.fixed_allowance) + ' allow'}</div></div>
+      <div className="emp-sal"><div className="v">{M(x.basic_salary)}</div><div className="l">{'+ ' + M(x.fixed_allowance) + ' allow'}</div>{Number(x.travel_allowance) ? <div className="l">{'+ ' + M(x.travel_allowance) + ' travel'}</div> : null}</div>
       <span className={'pill ' + (x.status === 'active' ? 'pill-ok' : 'pill-neu')}>{x.status || '—'}</span>
       {gone ? null : (x.user_id
         ? <>
@@ -497,8 +497,8 @@ function EmpForm(p: HrEmployeesProps & { x: Employee }) {
         <G lbl="Employment type"><Sel k="empType" opts={ET_OPTS} val={x.employment_type || 'Full-time'} /></G>
         <G lbl="Phone"><Inp k="phone" ph="" val={x.phone} /></G>
         <G lbl="Basic salary (RM) *"><Inp k="basic" ph="0" val={x.basic_salary} type="number" step="0.01" /></G>
-        <G lbl="Fixed allowance (RM)"><Inp k="allowance" ph="0" val={x.fixed_allowance} type="number" step="0.01" /></G>
-        <G lbl="Travel allowance (RM / month)"><Inp k="travel" ph="0" val={x.travel_allowance} type="number" step="0.01" min="0" title="No EPF / SOCSO / EIS. PCB-exempt up to RM6,000 a year; the excess is taxed." /></G>
+        <G lbl="Fixed allowance (RM) — EPF / SOCSO / EIS, taxed"><Inp k="allowance" ph="0" val={x.fixed_allowance} type="number" step="0.01" /></G>
+        <G lbl="Travel allowance (RM / month) — no EPF / SOCSO / EIS"><Inp k="travel" ph="0" val={x.travel_allowance} type="number" step="0.01" min="0" title="No EPF / SOCSO / EIS. PCB-exempt up to RM6,000 a year; the excess is taxed." /></G>
         <G lbl="Date of birth"><Inp k="dob" ph="" val={dob} type="date" /></G>
         <G lbl="Join date"><Inp k="joinDate" ph="" val={joinDate} type="date" /></G>
         <G lbl="Bank name *"><BankPicker x={x} banks={p.banks || []} onBankInput={p.onBankInput} onBankBlur={p.onBankBlur} /></G>

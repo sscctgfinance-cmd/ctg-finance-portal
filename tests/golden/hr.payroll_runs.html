@@ -123,7 +123,7 @@
 </span>
 </span>
 </div>
-<div class="muted" style="font-size:11px;padding:0 2px 8px">Type in any white cell — Gross / EPF / SOCSO / EIS / PCB / Net recalculate live using the Malaysian statutory tables. Basic &amp; Allowance pre-fill from each profile. Bonus / OT / Extra allow are EPF-subject earnings; <b>Unpaid</b> lowers the wage (so it reduces statutory too); <b>Deduct</b> reduces net only. <b>PCB is editable</b> — it calculates from the MTD tables, and typing over it pins the real figure for this month (turns amber; ↺ goes back to auto). Each employee's EPF rate / SOCSO category / age rules come from their profile.</div>
+<div class="muted" style="font-size:11px;padding:0 2px 8px">Type in any white cell — Gross / EPF / SOCSO / EIS / PCB / Net recalculate live using the Malaysian statutory tables. Basic, Allow &amp; Travel allow pre-fill from each profile. <b>Allow</b> is statutory wages (EPF / SOCSO / EIS, fully taxed); <b>Travel allow</b> is not — no EPF / SOCSO / EIS, and only the part above RM6,000 a year is taxed. Bonus / OT / Extra allow are EPF-subject earnings; <b>Unpaid</b> lowers the wage (so it reduces statutory too); <b>Deduct</b> reduces net only. <b>PCB is editable</b> — it calculates from the MTD tables, and typing over it pins the real figure for this month (turns amber; ↺ goes back to auto). Each employee's EPF rate / SOCSO category / age rules come from their profile.</div>
 <div class="tbl-wrap">
 <table class="bigtable pay-grid" style="font-size:12px">
 <thead>
@@ -137,12 +137,16 @@
 <tr>
 <th>Employee</th>
 <th class="amt">Basic</th>
-<th class="amt">Allow</th>
+<th class="amt" title="Fixed allowance — pre-filled from the employee profile. It IS statutory wages: EPF, SOCSO and EIS are charged on it, and it is fully taxable for PCB.">Allow<div style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">EPF · SOCSO · PCB</div>
+</th>
 <th class="amt">Bonus</th>
 <th class="amt">OT</th>
-<th class="amt" title="Ad-hoc allowance that IS statutory wages — EPF, SOCSO and EIS are charged on it.">Extra allow</th>
-<th class="amt" title="Ad-hoc allowance that is NOT statutory wages: it reaches gross pay, but no EPF, SOCSO or EIS. Reimbursed claims are the usual case. NOTE: it is currently left out of the PCB base too — correct for a reimbursement, but NOT for commission, which LHDN taxes. Put taxable commission in Extra allow until the two flags are separated.">Non-EPF allow</th>
-<th class="amt" title="Travel allowance — pre-filled from the employee profile; type over it for this month only. No EPF, SOCSO or EIS. PCB: the first RM6,000 a year is exempt (LHDN, official-duty travel / petrol / toll); only the excess is taxed.">Travel allow</th>
+<th class="amt" title="Ad-hoc allowance that IS statutory wages — EPF, SOCSO and EIS are charged on it.">Extra allow<div style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">EPF · SOCSO · PCB</div>
+</th>
+<th class="amt" title="Ad-hoc allowance that is NOT statutory wages: it reaches gross pay, but no EPF, SOCSO or EIS. Reimbursed claims are the usual case. NOTE: it is currently left out of the PCB base too — correct for a reimbursement, but NOT for commission, which LHDN taxes. Put taxable commission in Extra allow until the two flags are separated.">Non-EPF allow<div style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">No EPF/SOCSO/PCB</div>
+</th>
+<th class="amt" title="Travel allowance — pre-filled from the employee profile; type over it for this month only. No EPF, SOCSO or EIS. PCB: the first RM6,000 a year is exempt (LHDN, official-duty travel / petrol / toll); only the excess is taxed.">Travel allow<div style="font-size:9px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">No EPF/SOCSO · PCB-free ≤ RM6k/yr</div>
+</th>
 <th class="amt">Deduct</th>
 <th class="amt">Unpaid</th>
 <th class="amt">Gross</th>

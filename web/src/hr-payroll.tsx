@@ -809,7 +809,7 @@ export default function HrPayroll(p: HrPayrollProps) {
         {p.locked
           ? <div className="muted" style={{ fontSize: '11.5px', padding: '0 2px 8px', color: 'var(--amber)' }}>This month is finalised — payslips are written, so the entries are locked. Click <b>✏️ Edit entries</b> to change them, then re-finalise so the payslips match.</div>
           : null}
-        <div className="muted" style={{ fontSize: '11px', padding: '0 2px 8px' }}>Type in any white cell — Gross / EPF / SOCSO / EIS / PCB / Net recalculate live using the Malaysian statutory tables. Basic &amp; Allowance pre-fill from each profile. Bonus / OT / Extra allow are EPF-subject earnings; <b>Unpaid</b> lowers the wage (so it reduces statutory too); <b>Deduct</b> reduces net only. <b>PCB is editable</b> — it calculates from the MTD tables, and typing over it pins the real figure for this month (turns amber; ↺ goes back to auto). Each employee&#39;s EPF rate / SOCSO category / age rules come from their profile.</div>
+        <div className="muted" style={{ fontSize: '11px', padding: '0 2px 8px' }}>Type in any white cell — Gross / EPF / SOCSO / EIS / PCB / Net recalculate live using the Malaysian statutory tables. Basic, Allow &amp; Travel allow pre-fill from each profile. <b>Allow</b> is statutory wages (EPF / SOCSO / EIS, fully taxed); <b>Travel allow</b> is not — no EPF / SOCSO / EIS, and only the part above RM6,000 a year is taxed. Bonus / OT / Extra allow are EPF-subject earnings; <b>Unpaid</b> lowers the wage (so it reduces statutory too); <b>Deduct</b> reduces net only. <b>PCB is editable</b> — it calculates from the MTD tables, and typing over it pins the real figure for this month (turns amber; ↺ goes back to auto). Each employee&#39;s EPF rate / SOCSO category / age rules come from their profile.</div>
         <div className="tbl-wrap">
           <table className="bigtable pay-grid" style={{ fontSize: '12px' }}>
             <thead>
@@ -822,12 +822,12 @@ export default function HrPayroll(p: HrPayrollProps) {
               <tr>
                 <th>Employee</th>
                 <th className="amt">Basic</th>
-                <th className="amt">Allow</th>
+                <th className="amt" title="Fixed allowance — pre-filled from the employee profile. It IS statutory wages: EPF, SOCSO and EIS are charged on it, and it is fully taxable for PCB.">Allow<div style={{ fontSize: '9px', fontWeight: '400', textTransform: 'none', letterSpacing: '0', color: 'var(--muted)' }}>EPF · SOCSO · PCB</div></th>
                 <th className="amt">Bonus</th>
                 <th className="amt">OT</th>
-                <th className="amt" title="Ad-hoc allowance that IS statutory wages — EPF, SOCSO and EIS are charged on it.">Extra allow</th>
-                <th className="amt" title="Ad-hoc allowance that is NOT statutory wages: it reaches gross pay, but no EPF, SOCSO or EIS. Reimbursed claims are the usual case. NOTE: it is currently left out of the PCB base too — correct for a reimbursement, but NOT for commission, which LHDN taxes. Put taxable commission in Extra allow until the two flags are separated.">Non-EPF allow</th>
-                <th className="amt" title="Travel allowance — pre-filled from the employee profile; type over it for this month only. No EPF, SOCSO or EIS. PCB: the first RM6,000 a year is exempt (LHDN, official-duty travel / petrol / toll); only the excess is taxed.">Travel allow</th>
+                <th className="amt" title="Ad-hoc allowance that IS statutory wages — EPF, SOCSO and EIS are charged on it.">Extra allow<div style={{ fontSize: '9px', fontWeight: '400', textTransform: 'none', letterSpacing: '0', color: 'var(--muted)' }}>EPF · SOCSO · PCB</div></th>
+                <th className="amt" title="Ad-hoc allowance that is NOT statutory wages: it reaches gross pay, but no EPF, SOCSO or EIS. Reimbursed claims are the usual case. NOTE: it is currently left out of the PCB base too — correct for a reimbursement, but NOT for commission, which LHDN taxes. Put taxable commission in Extra allow until the two flags are separated.">Non-EPF allow<div style={{ fontSize: '9px', fontWeight: '400', textTransform: 'none', letterSpacing: '0', color: 'var(--muted)' }}>No EPF/SOCSO/PCB</div></th>
+                <th className="amt" title="Travel allowance — pre-filled from the employee profile; type over it for this month only. No EPF, SOCSO or EIS. PCB: the first RM6,000 a year is exempt (LHDN, official-duty travel / petrol / toll); only the excess is taxed.">Travel allow<div style={{ fontSize: '9px', fontWeight: '400', textTransform: 'none', letterSpacing: '0', color: 'var(--muted)' }}>No EPF/SOCSO · PCB-free ≤ RM6k/yr</div></th>
                 <th className="amt">Deduct</th>
                 <th className="amt">Unpaid</th>
                 <th className="amt">Gross</th>

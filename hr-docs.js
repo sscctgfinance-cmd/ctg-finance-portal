@@ -578,13 +578,16 @@ var HR_HRDF_RATE=0.01; // HRD Corp levy = 1% of basic (only for HRDF-registered 
 function hrBuildSummary(rows, period, companyName){
   var numCell=function(v,dir){ v=Number(v)||0; var st='border:1px solid #B8C4D9;padding:4px 8px;text-align:right;'+(dir?'font-weight:bold;':''); if(!v) return '<td style="'+st+'">-</td>'; return '<td style="'+st+'mso-number-format:\'#,##0.00\'">'+v.toFixed(2)+'</td>'; };
   var txtCell=function(v,dir){ return '<td style="border:1px solid #B8C4D9;padding:4px 8px;text-align:left;'+(dir?'font-weight:bold;':'')+'">'+hrEsc(String(v==null?'':v))+'</td>'; };
-  var cols=['Employee','Role','Basic','Additional / Allowance','Gross Pay','EPF (Employee)','SOCSO (Employee)','LINDUNG 24','EIS (Employee)','PCB (Tax)','Advance / Other Ded.','Total Deductions','Net Pay','EPF (Employer)','SOCSO (Employer)','EIS (Employer)','HRDF','Notes'];
-  var tot={basic:0,add:0,gross:0,ee_epf:0,ee_soc:0,ee_lin:0,ee_eis:0,pcb:0,oded:0,tded:0,net:0,er_epf:0,er_soc:0,er_eis:0,hrdf:0};
+  // 2026-12-04 (operator): Travel allowance is charged differently (no EPF / SOCSO / EIS; PCB-exempt to
+  // RM6,000 a year), so it has its own column instead of sitting inside "Additional / Allowance".
+  var cols=['Employee','Role','Basic','Allowance / Bonus / OT','Travel Allowance','Gross Pay','EPF (Employee)','SOCSO (Employee)','LINDUNG 24','EIS (Employee)','PCB (Tax)','Advance / Other Ded.','Total Deductions','Net Pay','EPF (Employer)','SOCSO (Employer)','EIS (Employer)','HRDF','Notes'];
+  var tot={basic:0,add:0,trv:0,gross:0,ee_epf:0,ee_soc:0,ee_lin:0,ee_eis:0,pcb:0,oded:0,tded:0,net:0,er_epf:0,er_soc:0,er_eis:0,hrdf:0};
   var trs=rows.map(function(r){
     var e=r.e,p=r.p,d=r.d||{};
     var basic=Number(d.basic!=null?d.basic:e.basic)||0;
     // 2026-11-02: allowanceNs (the non-EPF allowance) was missing, so Basic + Additions fell short of Gross.
-    var add=(Number(d.allow)||0)+(Number(d.bonus)||0)+(Number(d.ot)||0)+(Number(d.allowance)||0)+(Number(d.allowanceNs)||0)+(Number(d.travel)||0);
+    var add=(Number(d.allow)||0)+(Number(d.bonus)||0)+(Number(d.ot)||0)+(Number(d.allowance)||0)+(Number(d.allowanceNs)||0);
+    var trv=Number(d.travel)||0;   // Basic + Allowance/Bonus/OT + Travel = Gross (+ unpaid leave)
     var oded=(d.deductions||[]).reduce(function(s,x){return s+(Number(x.amount)||0);},0);
     var lin=Number(p.lindung)||0;
     var tded=p.epfEe+p.socsoEe+lin+p.eisEe+p.pcb+oded;   // v196: lindung was missing, so Gross - Total Deductions did not equal Net Pay
@@ -598,18 +601,18 @@ function hrBuildSummary(rows, period, companyName){
     if(d.travel) notes.push('Travel '+Number(d.travel).toFixed(2));
     (d.deductions||[]).forEach(function(x){ if(Number(x.amount)) notes.push('Less '+(x.label||'Deduction')+' '+Number(x.amount).toFixed(2)); });
     if(d.unpaid) notes.push('Unpaid leave '+Number(d.unpaid).toFixed(2));
-    tot.basic+=basic; tot.add+=add; tot.gross+=p.gross; tot.ee_epf+=p.epfEe; tot.ee_soc+=p.socsoEe; tot.ee_lin+=lin; tot.ee_eis+=p.eisEe; tot.pcb+=p.pcb; tot.oded+=oded; tot.tded+=tded; tot.net+=p.net; tot.er_epf+=p.epfEr; tot.er_soc+=p.socsoEr; tot.er_eis+=p.eisEr; tot.hrdf+=hrdf;
-    return '<tr'+(isDir?' style="background:#FFF7E6"':'')+'>'+txtCell(e.name,isDir)+txtCell(e.position||'',isDir)+numCell(basic,isDir)+numCell(add,isDir)+numCell(p.gross,isDir)+numCell(p.epfEe,isDir)+numCell(p.socsoEe,isDir)+numCell(lin,isDir)+numCell(p.eisEe,isDir)+numCell(p.pcb,isDir)+numCell(oded,isDir)+numCell(tded,isDir)+numCell(p.net,isDir)+numCell(p.epfEr,isDir)+numCell(p.socsoEr,isDir)+numCell(p.eisEr,isDir)+numCell(hrdf,isDir)+'<td style="border:1px solid #B8C4D9;padding:4px 8px;font-style:italic;color:#555">'+hrEsc(notes.join('; '))+'</td></tr>';
+    tot.basic+=basic; tot.add+=add; tot.trv+=trv; tot.gross+=p.gross; tot.ee_epf+=p.epfEe; tot.ee_soc+=p.socsoEe; tot.ee_lin+=lin; tot.ee_eis+=p.eisEe; tot.pcb+=p.pcb; tot.oded+=oded; tot.tded+=tded; tot.net+=p.net; tot.er_epf+=p.epfEr; tot.er_soc+=p.socsoEr; tot.er_eis+=p.eisEr; tot.hrdf+=hrdf;
+    return '<tr'+(isDir?' style="background:#FFF7E6"':'')+'>'+txtCell(e.name,isDir)+txtCell(e.position||'',isDir)+numCell(basic,isDir)+numCell(add,isDir)+numCell(trv,isDir)+numCell(p.gross,isDir)+numCell(p.epfEe,isDir)+numCell(p.socsoEe,isDir)+numCell(lin,isDir)+numCell(p.eisEe,isDir)+numCell(p.pcb,isDir)+numCell(oded,isDir)+numCell(tded,isDir)+numCell(p.net,isDir)+numCell(p.epfEr,isDir)+numCell(p.socsoEr,isDir)+numCell(p.eisEr,isDir)+numCell(hrdf,isDir)+'<td style="border:1px solid #B8C4D9;padding:4px 8px;font-style:italic;color:#555">'+hrEsc(notes.join('; '))+'</td></tr>';
   }).join('');
   var totRow='<tr style="background:#DCE6F1">'+'<td style="border:1px solid #B8C4D9;padding:4px 8px;font-weight:bold">TOTAL</td><td style="border:1px solid #B8C4D9"></td>'+
-    numCell(tot.basic,1)+numCell(tot.add,1)+numCell(tot.gross,1)+numCell(tot.ee_epf,1)+numCell(tot.ee_soc,1)+numCell(tot.ee_lin,1)+numCell(tot.ee_eis,1)+numCell(tot.pcb,1)+numCell(tot.oded,1)+numCell(tot.tded,1)+numCell(tot.net,1)+numCell(tot.er_epf,1)+numCell(tot.er_soc,1)+numCell(tot.er_eis,1)+numCell(tot.hrdf,1)+'<td style="border:1px solid #B8C4D9"></td></tr>';
+    numCell(tot.basic,1)+numCell(tot.add,1)+numCell(tot.trv,1)+numCell(tot.gross,1)+numCell(tot.ee_epf,1)+numCell(tot.ee_soc,1)+numCell(tot.ee_lin,1)+numCell(tot.ee_eis,1)+numCell(tot.pcb,1)+numCell(tot.oded,1)+numCell(tot.tded,1)+numCell(tot.net,1)+numCell(tot.er_epf,1)+numCell(tot.er_soc,1)+numCell(tot.er_eis,1)+numCell(tot.hrdf,1)+'<td style="border:1px solid #B8C4D9"></td></tr>';
   var thead='<tr>'+cols.map(function(c){ var left=(['Employee','Role','Notes'].indexOf(c)>=0); return '<th style="background:#1F4E79;color:#ffffff;border:1px solid #163A5C;padding:6px 8px;font-weight:bold;text-align:'+(left?'left':'center')+';vertical-align:middle">'+hrEsc(c)+'</th>'; }).join('')+'</tr>';
   var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">'+
     '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>'+hrEsc(period.label)+'</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'+
     '</head><body><table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11px">'+
-    '<tr><td colspan="17" style="font-size:16px;font-weight:bold;padding:4px 2px">'+hrEsc(period.label)+' Payroll</td></tr>'+
-    '<tr><td colspan="17" style="font-weight:bold;padding:0 2px 2px">'+hrEsc(companyName)+'</td></tr>'+
-    '<tr><td colspan="17" style="color:#666;font-style:italic;padding:0 2px 10px">Payroll Summary — '+hrEsc(period.label)+'. All amounts in RM. Headcount: '+rows.length+' employees.</td></tr>'+
+    '<tr><td colspan="18" style="font-size:16px;font-weight:bold;padding:4px 2px">'+hrEsc(period.label)+' Payroll</td></tr>'+
+    '<tr><td colspan="18" style="font-weight:bold;padding:0 2px 2px">'+hrEsc(companyName)+'</td></tr>'+
+    '<tr><td colspan="18" style="color:#666;font-style:italic;padding:0 2px 10px">Payroll Summary — '+hrEsc(period.label)+'. All amounts in RM. Headcount: '+rows.length+' employees.</td></tr>'+
     '<thead>'+thead+'</thead><tbody>'+trs+totRow+'</tbody></table></body></html>';
   return { name:'Payroll_Summary_'+period.label.replace(' ','')+'.xls', text:html, mime:'application/vnd.ms-excel' };
 }

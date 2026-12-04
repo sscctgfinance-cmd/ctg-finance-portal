@@ -89,7 +89,9 @@ Deno.test("the two allowance columns sit inside the Earnings group and the total
   // year-to-date summary, not the payroll grid.
   const hd = html.match(/grpHd\+'<tr><th>Employee<\/th>([\s\S]*?)<\/tr>/);
   assertEquals(hd !== null, true, "could not find the payroll grid header row");
-  const headers = [...hd![1].matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]);
+  // 2026-12-04: allowance headers carry a small line saying what each is charged (EPF · SOCSO · PCB…),
+  // so the column NAME is the text before any nested tag.
+  const headers = [...hd![1].matchAll(/<th[^>]*>([^<]*)(?:<div[^>]*>[^<]*<\/div>)?<\/th>/g)].map((m) => m[1]);
   // Employee + 8 editable earning/deduction columns before the statutory block (2026-11-02: + Travel allow).
   assertEquals(headers.slice(0, 8), ["Basic", "Allow", "Bonus", "OT", "Extra allow", "Non-EPF allow", "Travel allow", "Deduct"]);
   assertEquals(/colspan="7"[^>]*>Earnings \(RM\)/.test(html), true, "the Earnings group header must span 7 columns");

@@ -67,5 +67,8 @@ Deno.test("every statutory file reads the engine's wage, and the Summary counts 
   assertEquals((files.match(/hrEpfWageOf\(p\)/g) || []).length, 2, "EPF CSV + KWSP");
   assertEquals((files.match(/hrSocsoWageOf\(p\)/g) || []).length, 3, "SOCSO CSV + EIS CSV + ASSIST");
   assertEquals(/hrStatWageOf\(p\)\)|f2\(p\.gross\)|hrCents\(p\.gross\)/.test(files), false, "a file reads gross / gross-less-travel as a wage again");
-  assert(docs.includes("+(Number(d.allowanceNs)||0)+(Number(d.travel)||0);"), "Summary Additions must include the non-EPF allowance");
+  assert(docs.includes("+(Number(d.allowanceNs)||0);"), "Summary Allowance column must include the non-EPF allowance");
+  // 2026-12-04: travel has its own Summary column (no EPF / SOCSO / EIS; PCB-exempt to RM6,000 a year).
+  assert(docs.includes("'Allowance / Bonus / OT','Travel Allowance'"), "Summary must show Travel Allowance apart from Allowance");
+  assert(docs.includes("var trv=Number(d.travel)||0;") && docs.includes("numCell(add,isDir)+numCell(trv,isDir)"), "travel is its own cell");
 });
