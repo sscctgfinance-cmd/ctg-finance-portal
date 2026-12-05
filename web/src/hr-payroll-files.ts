@@ -133,9 +133,9 @@ export function summaryExport(rows: PayRow[], month: number, year: number, compa
 }
 
 /**
- * `hrCurRows()`'s payslip row — `hrEmpView(emp)` plus the year's leave balances, which `hrDrawPayslip`
- * prints (hros.html:4405 sets `ev.leaveBal`). A blank `leaveBal` just drops that section; getting the id
- * mapping wrong prints someone else's balances, which no golden sees.
+ * `hrCurRows()`'s payslip row — `hrEmpView(emp)` plus the year's leave balances (hros.html sets
+ * `ev.leaveBal` the same way). `hrDrawPayslip` no longer prints them (2026-11-04), so `leaveBal` is
+ * carried but unused; the id mapping is still pinned so it cannot quietly attach someone else's.
  */
 export function payslipEmp(row: PayRow, leaveBalances: Record<string, unknown[]> | undefined): Record<string, unknown> {
   const ev = hrEmpView(row.e as unknown as Record<string, unknown>);

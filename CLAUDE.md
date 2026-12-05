@@ -534,7 +534,8 @@ sibling, and the two together are the first pair close enough that folding a sin
 
 **Employee-mode screens are a permission boundary: assert the WITHHELD direction.** `hr_my_payslips`
 returns `employer` (the company's statutory registration numbers) and `leaveBal` purely so
-`hrEmpPayslipDownload()` can draw them into the PDF; the legacy screen renders neither.
+`hrEmpPayslipDownload()` can draw them into the PDF (since 2026-11-04 the payslip ignores `leaveBal` —
+`tests/payslip_no_leave_test.ts`); the legacy screen renders neither.
 `web/tests/hr-payslip.parity.test.tsx` asserts they are absent from the markup, that there is no
 `<select>` or employee id anywhere on the screen, and that the only buttons are the per-row PDF
 downloads — so a future change that exposes one fails there rather than on someone's screen. `hr.profile`

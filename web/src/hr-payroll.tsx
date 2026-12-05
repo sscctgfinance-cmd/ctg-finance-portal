@@ -109,7 +109,7 @@ export interface PayData {
   ytd?: Record<string, unknown>;
   rates?: unknown;
   run?: PayRun | null;
-  /** hr_payroll_data (hr.ts:1751), keyed by employee id — the leave balances hrDrawPayslip prints. */
+  /** hr_payroll_data (hr.ts:1751), keyed by employee id — leave balances; hrDrawPayslip no longer prints them (2026-11-04). */
   leaveBalances?: Record<string, unknown[]>;
 }
 

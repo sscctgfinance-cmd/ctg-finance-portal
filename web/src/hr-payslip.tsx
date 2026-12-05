@@ -17,8 +17,9 @@
 // either. See the `withholds what employee mode withholds` block in the test.
 //
 // The response ALSO carries `employer` and `leaveBal`; the legacy renderer reads neither. They exist for
-// `hrEmpPayslipDownload()`'s PDF (the employer statutory header and the leave balances printed on a
-// payslip), so they are typed here as opaque pass-through and deliberately never rendered.
+// `hrEmpPayslipDownload()`'s PDF (the employer statutory header, and the leave balances the payslip
+// printed until 2026-11-04 and now ignores), so they are typed here as opaque pass-through and
+// deliberately never rendered.
 
 import type { CSSProperties, ReactNode } from 'react';
 
