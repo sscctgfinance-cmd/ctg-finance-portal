@@ -13,7 +13,7 @@ import {
   sb, j, xeroAccessToken, meFromToken, isAdmin, superAdmin,
   hrManage, hrCanView, logAudit, NO_TENANT, allowedTenants, isFullScopeAdmin,
   userWriteAllowed, denyTenant, tenantPinned, resolveModel, callVisionLLM,
-  sendEmailTo,
+  sendEmailTo, sha256HexBytes,
 } from "./lib.ts";
 
 
@@ -63,6 +63,51 @@ export async function rcFallbackStep(tenant:string){
   return { role:null, name:"Approval" };
 }
 // Validation engine (spec §10). Returns { errors, warnings }: errors BLOCK submission; warnings submit but surface to the approver.
+// A duplicate receipt is the same FILE on two claims. A matching byte count only shortlists: two different
+// PDFs can share one (a Meta receipt matched an unrelated bank PDF), so the bytes decide. The row's
+// `receipt_hash` is deliberately not read — the browser writes it, and for a direct upload it is only
+// 'sz_<bytes>'. Comparing stored files also covers every receipt attached before this check existed.
+export async function rcDuplicateReceipts(claimId:any): Promise<string[]> {
+  const FAILED = "Could not check for duplicate receipts — please check them by hand.";
+  const { data: mine, error: e1 } = await sb.from("hr_claim_attachments").select("file_name,file_path,file_size").eq("claim_id",claimId);
+  if(e1) return [FAILED];
+  const sizes = [...new Set((mine||[]).map((a:any)=>a.file_size).filter(Boolean))];
+  if(!sizes.length) return [];
+  const { data: others, error: e2 } = await sb.from("hr_claim_attachments").select("claim_id,file_path,file_size").in("file_size",sizes).neq("claim_id",claimId).limit(200);
+  if(e2) return [FAILED];
+  if(!others || !others.length) return [];
+  const { data: claims, error: e3 } = await sb.from("hr_claim_requests").select("id,claim_no,status").in("id",[...new Set(others.map((o:any)=>o.claim_id))]);
+  if(e3) return [FAILED];
+  // A cancelled or rejected claim was never paid, so re-filing its receipt is not a duplicate.
+  const live = new Map((claims||[]).filter((c:any)=>["Cancelled","Rejected"].indexOf(c.status)<0).map((c:any)=>[c.id, c.claim_no||"another claim"]));
+  const seen = new Map<string,string|null>();
+  const contentOf = async (path:any):Promise<string|null> => {
+    if(!path) return null;
+    if(!seen.has(path)){
+      let h:string|null = null;
+      try{ const { data, error } = await sb.storage.from("hr-claim-receipts").download(path); if(!error && data) h = await sha256HexBytes(new Uint8Array(await data.arrayBuffer())); }catch(_e){}
+      seen.set(path, h);
+    }
+    return seen.get(path) ?? null;
+  };
+  const same:string[] = [], unread:string[] = [];
+  for(const a of mine||[]){
+    let match = "", unsure = "";
+    for(const o of others){
+      const no = live.get(o.claim_id);
+      if(!no || Number(o.file_size)!==Number(a.file_size)) continue;
+      const x = await contentOf(a.file_path), y = x ? await contentOf(o.file_path) : null;
+      if(!x || !y) unsure = no;
+      else if(x===y){ match = no; break; }
+    }
+    if(match) same.push((a.file_name||"receipt")+" (on "+match+")");
+    else if(unsure) unread.push((a.file_name||"receipt")+" (same size as one on "+unsure+")");
+  }
+  const out:string[] = [];
+  if(same.length) out.push("Duplicate receipt — the same file is already attached to another claim: "+same.join(", ")+".");
+  if(unread.length) out.push("Possible duplicate receipt — the files could not be compared, please open both: "+unread.join(", ")+".");
+  return out;
+}
 export async function rcValidate(claim, type, empId){
   const warns:string[]=[]; const errs:string[]=[]; const amt=Number(claim.amount)||0;
   try {
@@ -111,9 +156,7 @@ export async function rcValidate(claim, type, empId){
       const { data: dup } = await sb.from("hr_claim_requests").select("id,claim_no").eq("employee_id",empId).eq("claim_date",claim.claim_date).eq("amount",amt).neq("id",claim.id).neq("status","Cancelled").neq("status","Rejected").limit(1);
       if(dup&&dup.length) warns.push("Possible duplicate: same date + amount as "+dup[0].claim_no+".");
     }
-    const { data: att } = await sb.from("hr_claim_attachments").select("receipt_hash").eq("claim_id",claim.id);
-    const hashes=(att||[]).map(a=>a.receipt_hash).filter(Boolean);
-    if(hashes.length){ const { data: other } = await sb.from("hr_claim_attachments").select("claim_id").in("receipt_hash",hashes).neq("claim_id",claim.id).limit(1); if(other&&other.length) warns.push("Duplicate receipt — the same file is already attached to another claim."); }
+    warns.push(...await rcDuplicateReceipts(claim.id));
     if(type && type.is_mileage){ const { data: md } = await sb.from("hr_mileage_claim_details").select("*").eq("claim_id",claim.id).maybeSingle(); if(md){ const calc=Math.round(((Number(md.total_km)||0)*(Number(md.mileage_rate)||0)+(Number(md.parking_amount)||0)+(Number(md.toll_amount)||0))*100)/100; if(Math.abs(calc-amt)>0.01) warns.push("Mileage amount RM"+amt.toFixed(2)+" ≠ km×rate + parking + toll (= RM"+calc.toFixed(2)+")."); } }
     const { data: pol } = await sb.from("hr_claim_policy_rules").select("num_value").eq("rule_type","max_age_days").eq("active",true).limit(1);
     const maxAge=(pol&&pol[0]&&Number(pol[0].num_value))||90;
