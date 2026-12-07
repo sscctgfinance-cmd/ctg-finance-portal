@@ -123,9 +123,12 @@ jobs:
           echo "=== source about to deploy ==="
           sha256sum supabase/functions/portal/*.ts || true
           wc -c supabase/functions/portal/*.ts
+          # --yes: the CLI is downloaded at `latest`, and since late 2026 it asks "Confirmation required"
+          # before deploying. A runner has no terminal, so without --yes it answers itself "Nothing was
+          # changed", exits 1, and all three attempts fail (first seen 2026-12-08, PR #155 never shipped).
           for attempt in 1 2 3; do
             echo "=== deploy attempt $attempt ==="
-            if supabase functions deploy portal --project-ref cmostxcjtbuhbzfojuid --no-verify-jwt 2>&1 | tee /tmp/deploy.log; then
+            if supabase functions deploy portal --project-ref cmostxcjtbuhbzfojuid --no-verify-jwt --yes 2>&1 | tee /tmp/deploy.log; then
               echo "Deploy exit 0 on attempt $attempt."
               exit 0
             fi
